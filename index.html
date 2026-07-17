@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Linien-Kick ⚽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; background:#0b3d1f; overscroll-behavior:none;
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select:none; user-select:none; }
+  #c { position:fixed; inset:0; touch-action:none; display:block; }
+
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:16px; background:linear-gradient(160deg,#0e4a26 0%,#0b3d1f 55%,#072b15 100%);
+    color:#fff; text-align:center; padding:20px; z-index:20; overflow-y:auto; }
+  .hidden { display:none !important; }
+
+  h1 { font-size:clamp(30px,8vw,56px); letter-spacing:1px; text-shadow:0 4px 0 rgba(0,0,0,.35); }
+  h2 { font-size:clamp(22px,6vw,34px); text-shadow:0 3px 0 rgba(0,0,0,.3); }
+  .sub { font-size:clamp(14px,3.6vw,18px); opacity:.85; max-width:460px; line-height:1.5; }
+
+  .btn { border:0; border-radius:14px; padding:13px 30px; font-size:18px; font-weight:700; cursor:pointer;
+    background:#fbbf24; color:#3b2a00; box-shadow:0 5px 0 #b4830a; transition:transform .06s; }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #b4830a; }
+  .btn.alt { background:#e5e7eb; color:#1f2937; box-shadow:0 5px 0 #9aa0aa; }
+  .btn.alt:active { box-shadow:0 2px 0 #9aa0aa; }
+  .btn.big { font-size:20px; padding:16px 36px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+
+  /* Profile */
+  #profList { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; max-width:640px; }
+  .profCard { position:relative; width:132px; border:0; border-radius:18px; background:rgba(255,255,255,.1);
+    color:#fff; cursor:pointer; padding:16px 10px 12px; display:flex; flex-direction:column; align-items:center; gap:6px;
+    border:2px solid rgba(255,255,255,.18); }
+  .profCard:active { transform:scale(.97); }
+  .profCard .av { font-size:40px; }
+  .profCard .nm { font-weight:800; font-size:16px; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .profCard .cl { font-size:12px; opacity:.8; }
+  .profCard .del { position:absolute; top:6px; right:8px; background:none; border:0; color:rgba(255,255,255,.55);
+    font-size:15px; cursor:pointer; padding:2px 5px; }
+  .profCard.new { justify-content:center; font-size:16px; font-weight:700; min-height:132px; border-style:dashed; }
+
+  /* Profil erstellen */
+  #createBox { display:flex; flex-direction:column; gap:14px; align-items:center; max-width:560px; width:100%; }
+  #nameInp { width:min(320px,84vw); padding:13px 16px; font-size:18px; border-radius:12px; border:2px solid rgba(255,255,255,.3);
+    background:rgba(0,0,0,.25); color:#fff; text-align:center; outline:none; }
+  #nameInp:focus { border-color:#fbbf24; }
+  .lbl { font-size:14px; font-weight:700; opacity:.75; letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+  .avRow { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .avBtn { font-size:26px; width:48px; height:48px; border-radius:12px; border:2px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.08); cursor:pointer; }
+  .avBtn.sel { border-color:#fbbf24; background:rgba(251,191,36,.25); }
+  .clubGrid { display:grid; grid-template-columns:repeat(3,minmax(92px,110px)); gap:10px; }
+  .clubCard { border:2px solid rgba(255,255,255,.18); border-radius:14px; background:rgba(255,255,255,.07);
+    color:#fff; cursor:pointer; padding:10px 6px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .clubCard.sel { border-color:#fbbf24; background:rgba(251,191,36,.16); }
+  .clubCard .cn { font-size:11.5px; line-height:1.2; font-weight:700; }
+  .clubCard .st { font-size:10px; letter-spacing:1px; color:#fde68a; }
+  .crest { width:40px; height:44px; border-radius:8px 8px 50% 50%; display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:13px; border:2.5px solid; }
+  .ctlRow { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .ctlCard { width:190px; border:2px solid rgba(255,255,255,.18); border-radius:14px; background:rgba(255,255,255,.07);
+    color:#fff; cursor:pointer; padding:12px; display:flex; flex-direction:column; gap:5px; align-items:center; }
+  .ctlCard.sel { border-color:#fbbf24; background:rgba(251,191,36,.16); }
+  .ctlCard .ic { font-size:26px; }
+  .ctlCard .tt { font-weight:800; font-size:15px; }
+  .ctlCard .dd { font-size:12px; opacity:.8; line-height:1.35; }
+
+  /* Hauptmenü */
+  #menuHead { display:flex; align-items:center; gap:12px; }
+  #menuHead .av { font-size:38px; }
+  #menuStats { font-size:13.5px; opacity:.8; }
+  #menu .btn { min-width:min(300px,80vw); }
+
+  #lvlGrid { display:grid; grid-template-columns:repeat(4,minmax(60px,84px)); gap:13px; }
+  .lvlCard { aspect-ratio:1; border:0; border-radius:16px; background:#16a34a; color:#fff; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    font-size:23px; font-weight:800; box-shadow:0 4px 0 #0c6b2f; }
+  .lvlCard:active { transform:translateY(2px); box-shadow:0 2px 0 #0c6b2f; }
+  .lvlCard .st { font-size:12px; letter-spacing:2px; color:#fde68a; }
+  .lvlCard.locked { background:#374151; color:#9ca3af; box-shadow:0 4px 0 #1f2937; cursor:default; }
+
+  #hud { position:fixed; top:0; left:0; right:0; z-index:10; padding:10px 12px;
+    padding-top:calc(10px + env(safe-area-inset-top));
+    display:flex; align-items:center; gap:10px; color:#fff; pointer-events:none;
+    text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  #hud button { pointer-events:auto; }
+  #backBtn { border:0; width:40px; height:40px; border-radius:12px; background:rgba(0,0,0,.35);
+    color:#fff; font-size:22px; font-weight:800; cursor:pointer; flex:0 0 auto; }
+  #hudMid { flex:1; min-width:0; }
+  #lvlName { font-size:16px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lvlHint { font-size:12.5px; opacity:.92; line-height:1.3; }
+  #hudRight { flex:0 0 auto; text-align:right; font-weight:700; }
+  #tries { font-size:14px; letter-spacing:1px; }
+  #passChip { display:inline-block; margin-top:3px; font-size:12px; background:rgba(0,0,0,.35);
+    padding:3px 9px; border-radius:99px; }
+
+  #endov .stars { font-size:50px; letter-spacing:8px; color:#fde68a; text-shadow:0 3px 0 rgba(0,0,0,.35); }
+  #endTitle { font-size:clamp(28px,7vw,44px); }
+  #endScore { font-size:clamp(22px,6vw,34px); font-weight:900; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <button id="backBtn" title="Zurück">‹</button>
+  <div id="hudMid">
+    <div id="lvlName"></div>
+    <div id="lvlHint"></div>
+  </div>
+  <div id="hudRight">
+    <div id="tries"></div>
+    <div id="passChip" class="hidden"></div>
+  </div>
+</div>
+
+<!-- Profil wählen -->
+<div id="profiles" class="screen">
+  <h1>⚽ Linien-Kick</h1>
+  <div class="sub">Wer spielt? Wähle dein Profil oder erstelle ein neues.<br>
+    <small style="opacity:.7">Profile werden nur auf diesem Gerät gespeichert — ganz ohne Passwort.</small></div>
+  <div id="profList"></div>
+</div>
+
+<!-- Profil erstellen -->
+<div id="create" class="screen hidden">
+  <h2>Neues Profil</h2>
+  <div id="createBox">
+    <input id="nameInp" maxlength="14" placeholder="Dein Name">
+    <div class="lbl">Avatar</div>
+    <div class="avRow" id="avRow"></div>
+    <div class="lbl">Dein Verein</div>
+    <div class="clubGrid" id="clubPick"></div>
+    <div class="lbl">Steuerung</div>
+    <div class="ctlRow">
+      <div class="ctlCard" data-ctl="draw" id="ctlDraw">
+        <div class="ic">🖊️</div><div class="tt">Linie ziehen</div>
+        <div class="dd">Präzise: Linie zeichnen, auch mit Kurve um Verteidiger. Ideal mit Maus.</div>
+      </div>
+      <div class="ctlCard" data-ctl="tap" id="ctlTap">
+        <div class="ic">👆</div><div class="tt">Tippen (Handy)</div>
+        <div class="dd">Einfach & schnell: Tippe dahin, wo der Ball hinsoll. Perfekt für unterwegs.</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn alt" id="createCancel">Abbrechen</button>
+      <button class="btn big" id="createGo">Los geht's!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hauptmenü -->
+<div id="menu" class="screen hidden">
+  <div id="menuHead"><span class="av" id="menuAv"></span><h2 id="menuName"></h2><span id="menuCrest"></span></div>
+  <div id="menuStats"></div>
+  <button class="btn big" id="mLevels">🎯 Level-Modus</button>
+  <button class="btn big" id="mMatch">🤖 Spiel gegen Bot</button>
+  <button class="btn alt" id="mCtl"></button>
+  <button class="btn alt" id="mClub">🛡️ Verein ändern</button>
+  <button class="btn alt" id="mProf">👥 Profil wechseln</button>
+</div>
+
+<!-- Levelauswahl -->
+<div id="levels" class="screen hidden">
+  <h2>Levelauswahl</h2>
+  <div id="lvlGrid"></div>
+  <button class="btn alt" id="lvlBack">Zurück</button>
+</div>
+
+<!-- Vereins-/Gegnerwahl -->
+<div id="clubs" class="screen hidden">
+  <h2 id="clubsTitle"></h2>
+  <div class="sub" id="clubsSub"></div>
+  <div class="clubGrid" id="clubsGrid"></div>
+  <button class="btn alt" id="clubsBack">Zurück</button>
+</div>
+
+<!-- Endscreen -->
+<div id="endov" class="screen hidden">
+  <div id="endTitle"></div>
+  <div id="endScore" class="hidden"></div>
+  <div class="stars" id="endStars"></div>
+  <div class="sub" id="endText"></div>
+  <div class="row">
+    <button class="btn alt" id="retryBtn">Nochmal</button>
+    <button class="btn" id="nextBtn">Weiter ➜</button>
+    <button class="btn alt" id="homeBtn">Menü</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= Grund-Setup ================= */
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  crowdCache = null;
+  if (G && G.phase === 'aim') { drag = false; raw = []; }
+}
+window.addEventListener('resize', resize);
+
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+    return this;
+  };
+}
+
+/* ================= Layout ================= */
+function layout() {
+  const S = Math.min(W, H * 0.72);
+  const gw = S * 0.62;
+  const gh = gw * 0.34;
+  const gy = H * 0.30;
+  const cx = W / 2;
+  return {
+    S, cx, gw, gh, gy,
+    gx0: cx - gw / 2, gx1: cx + gw / 2, gyTop: gy - gh,
+    horizonY: gy - gh * 1.7,
+    ballR: S * 0.030,
+    ballStart: { x: 0.5, y: 0.86 },
+  };
+}
+function perspScale(L, y) {
+  const t = (y - L.gy) / (H * L.ballStart.y - L.gy);
+  return 0.45 + 0.55 * Math.max(0, Math.min(1, t));
+}
+const px = (L, p) => ({ x: p.x * W, y: p.y * H });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/* ================= Vereine (fiktiv) ================= */
+const CLUBS = [
+  { id: 'gruen',  name: 'SV Grünwald',       short: 'SVG', c1: '#16a34a', c2: '#ffffff', str: 0.35 },
+  { id: 'lowen',  name: 'FC Löwenstark',      short: 'FCL', c1: '#dc2626', c2: '#ffffff', str: 0.45 },
+  { id: 'blau',   name: 'Blau-Weiß Kickers',  short: 'BWK', c1: '#2563eb', c2: '#ffffff', str: 0.55 },
+  { id: 'adler',  name: 'Schwarzadler 04',    short: 'S04', c1: '#111827', c2: '#facc15', str: 0.65 },
+  { id: 'royal',  name: 'Königsblau Royal',   short: 'KBR', c1: '#1e3a8a', c2: '#e5e7eb', str: 0.75 },
+  { id: 'vulkan', name: 'AC Vulkan',          short: 'ACV', c1: '#ea580c', c2: '#1f2937', str: 0.88 },
+];
+const clubById = id => CLUBS.find(c => c.id === id) || CLUBS[0];
+function strengthStars(s) { const n = Math.max(1, Math.round(s * 5)); return '★'.repeat(n) + '☆'.repeat(5 - n); }
+
+function hex2rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+function colorDist(a, b) { const A = hex2rgb(a), B = hex2rgb(b); return Math.abs(A[0]-B[0]) + Math.abs(A[1]-B[1]) + Math.abs(A[2]-B[2]); }
+function shade(h, f) { const c = hex2rgb(h).map(v => Math.max(0, Math.min(255, Math.round(v * (1 + f))))); return 'rgb(' + c.join(',') + ')'; }
+
+/* ================= Profile ================= */
+const AVATARS = ['😀','😎','🦁','🦅','🐯','🐺','👑','🔥','⭐','🚀','🐉','🍀'];
+let profiles = [];
+let activeId = null;
+try {
+  const p = JSON.parse(localStorage.getItem('lk2_profiles'));
+  if (Array.isArray(p)) profiles = p;
+  activeId = localStorage.getItem('lk2_active');
+} catch (e) {}
+const P = () => profiles.find(p => p.id === activeId) || null;
+function saveProfiles() {
+  try {
+    localStorage.setItem('lk2_profiles', JSON.stringify(profiles));
+    if (activeId) localStorage.setItem('lk2_active', activeId);
+  } catch (e) {}
+}
+const unlocked = i => { const p = P(); return i === 0 || (p && p.stars[i - 1] > 0); };
+const myClub = () => clubById(P() ? P().club : 'gruen');
+const myControl = () => (P() && P().control) || 'draw';
+
+/* ================= Level-Daten ================= */
+const LEVELS = [
+  { name: 'Freies Schießen', hint: 'Zieh eine Linie vom Ball bis ins Tor!', keeper: 0, mates: [], defs: [], tries: 5 },
+  { name: 'Der Torwart', hint: 'Jetzt hält ein Torwart! Tipp: Ecken sind schwer zu halten.', keeper: 0.5, mates: [], defs: [], tries: 5 },
+  { name: 'Oben rechts!', hint: 'Triff genau in die markierte Ecke oben rechts!', keeper: 0.5, target: { zx: 2, zy: 1 }, mates: [], defs: [], tries: 6 },
+  { name: 'Erst passen', hint: 'Spiel erst einen Pass zum Mitspieler, dann schieß!', keeper: 0.55, requirePass: 1, mates: [[0.24, 0.60]], defs: [], tries: 5 },
+  { name: 'Um den Verteidiger', hint: 'Der Verteidiger fängt Linien in seiner Nähe ab — spiel um ihn herum!', keeper: 0.55, mates: [[0.78, 0.58]], defs: [[0.5, 0.55]], tries: 5 },
+  { name: 'Doppelte Deckung', hint: 'Zwei Verteidiger! Nutze Pässe und gebogene Linien.', keeper: 0.7, mates: [[0.2, 0.62], [0.8, 0.5]], defs: [[0.38, 0.6], [0.62, 0.45]], tries: 5 },
+  { name: 'Kombinationsspiel', hint: 'Mindestens 2 Pässe, dann der Abschluss!', keeper: 0.7, requirePass: 2, mates: [[0.18, 0.66], [0.82, 0.52]], defs: [[0.5, 0.62], [0.35, 0.42], [0.68, 0.38]], tries: 6 },
+  { name: 'Das Finale', hint: 'Weltklasse-Torwart und dichte Abwehr. Du schaffst das!', keeper: 0.85, mates: [[0.15, 0.6], [0.85, 0.55]], defs: [[0.42, 0.66], [0.58, 0.5], [0.32, 0.4], [0.7, 0.36]], tries: 6 },
+];
+
+/* ================= Spielzustand ================= */
+let screen = 'profiles';   // profiles | create | menu | levels | clubs | game
+let G = null;              // Szene (Level-Versuch, Match-Angriff oder Abwehr)
+let M = null;              // laufendes Match
+let endCtx = 'level';
+let drag = false, raw = [];
+let time = 0;
+
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+function hideAllScreens() { ['profiles','create','menu','levels','clubs','endov','hud'].forEach(hide); }
+const $ = id => document.getElementById(id);
+
+/* ================= Profil-Screens ================= */
+function openProfiles() {
+  screen = 'profiles'; G = null; M = null;
+  hideAllScreens(); show('profiles');
+  const list = $('profList');
+  list.innerHTML = '';
+  profiles.forEach(p => {
+    const c = clubById(p.club);
+    const card = document.createElement('button');
+    card.className = 'profCard';
+    card.innerHTML = '<span class="av">' + p.avatar + '</span><span class="nm">' + esc(p.name) + '</span>' +
+      '<span class="cl">' + esc(c.name) + '</span>';
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = '✕'; del.title = 'Profil löschen';
+    del.onclick = ev => {
+      ev.stopPropagation();
+      if (confirm('Profil „' + p.name + '“ wirklich löschen?')) {
+        profiles = profiles.filter(q => q.id !== p.id);
+        if (activeId === p.id) activeId = null;
+        saveProfiles(); openProfiles();
+      }
+    };
+    card.appendChild(del);
+    card.onclick = () => { audio(); activeId = p.id; saveProfiles(); openMenu(); };
+    list.appendChild(card);
+  });
+  const add = document.createElement('button');
+  add.className = 'profCard new';
+  add.textContent = '＋ Neues Profil';
+  add.onclick = () => { audio(); openCreate(); };
+  list.appendChild(add);
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+let newAv = AVATARS[0], newClub = CLUBS[0].id, newCtl = null;
+function openCreate() {
+  screen = 'create';
+  hideAllScreens(); show('create');
+  $('nameInp').value = '';
+  newAv = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  newClub = CLUBS[0].id;
+  newCtl = ('ontouchstart' in window) ? 'tap' : 'draw';   // Vorauswahl passend zum Gerät
+  const avRow = $('avRow');
+  avRow.innerHTML = '';
+  AVATARS.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'avBtn' + (a === newAv ? ' sel' : '');
+    b.textContent = a;
+    b.onclick = () => { newAv = a; [...avRow.children].forEach(x => x.classList.toggle('sel', x.textContent === a)); };
+    avRow.appendChild(b);
+  });
+  renderClubGrid($('clubPick'), CLUBS, newClub, id => { newClub = id; refreshClubSel($('clubPick'), id); });
+  refreshCtl();
+  $('ctlDraw').onclick = () => { newCtl = 'draw'; refreshCtl(); };
+  $('ctlTap').onclick = () => { newCtl = 'tap'; refreshCtl(); };
+}
+function refreshCtl() {
+  $('ctlDraw').classList.toggle('sel', newCtl === 'draw');
+  $('ctlTap').classList.toggle('sel', newCtl === 'tap');
+}
+function crestHTML(c, scale) {
+  return '<span class="crest" style="background:' + c.c1 + ';color:' + c.c2 + ';border-color:' + c.c2 + ';' +
+    (scale ? 'width:' + 40 * scale + 'px;height:' + 44 * scale + 'px;font-size:' + 13 * scale + 'px;' : '') + '">' + c.short + '</span>';
+}
+function renderClubGrid(el, clubs, selId, onPick) {
+  el.innerHTML = '';
+  clubs.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'clubCard' + (c.id === selId ? ' sel' : '');
+    b.dataset.club = c.id;
+    b.innerHTML = crestHTML(c) + '<span class="cn">' + esc(c.name) + '</span><span class="st">' + strengthStars(c.str) + '</span>';
+    b.onclick = () => onPick(c.id);
+    el.appendChild(b);
+  });
+}
+function refreshClubSel(el, id) { [...el.children].forEach(x => x.classList.toggle('sel', x.dataset.club === id)); }
+
+$('createCancel').onclick = () => { if (profiles.length) openProfiles(); };
+$('createGo').onclick = () => {
+  audio();
+  const name = $('nameInp').value.trim() || 'Spieler';
+  let oldStars = null;
+  if (!profiles.length) { try { const s = JSON.parse(localStorage.getItem('lk_stars')); if (Array.isArray(s)) oldStars = s; } catch (e) {} }
+  const prof = {
+    id: 'p' + Date.now() + Math.floor(Math.random() * 999),
+    name, avatar: newAv, club: newClub, control: newCtl || 'draw',
+    stars: LEVELS.map((_, i) => (oldStars ? oldStars[i] | 0 : 0)),
+    w: 0, d: 0, l: 0, gf: 0, ga: 0,
+  };
+  profiles.push(prof);
+  activeId = prof.id;
+  saveProfiles();
+  openMenu();
+};
+
+/* ================= Hauptmenü ================= */
+function openMenu() {
+  const p = P();
+  if (!p) return openProfiles();
+  screen = 'menu'; G = null;
+  hideAllScreens(); show('menu');
+  const c = myClub();
+  $('menuAv').textContent = p.avatar;
+  $('menuName').textContent = p.name;
+  $('menuCrest').innerHTML = crestHTML(c, 1.1);
+  $('menuStats').textContent = c.name + ' · Bilanz: ' + p.w + ' Siege, ' + p.d + ' Remis, ' + p.l + ' Niederlagen · Tore ' + p.gf + ':' + p.ga;
+  $('mCtl').textContent = p.control === 'tap' ? 'Steuerung: 👆 Tippen (Handy)' : 'Steuerung: 🖊️ Linie ziehen';
+}
+$('mLevels').onclick = () => { audio(); openLevels(); };
+$('mMatch').onclick = () => { audio(); openClubPicker('opp'); };
+$('mCtl').onclick = () => { const p = P(); p.control = p.control === 'tap' ? 'draw' : 'tap'; saveProfiles(); openMenu(); };
+$('mClub').onclick = () => { audio(); openClubPicker('own'); };
+$('mProf').onclick = () => { audio(); openProfiles(); };
+
+function openClubPicker(mode) {
+  screen = 'clubs';
+  hideAllScreens(); show('clubs');
+  const own = mode === 'own';
+  $('clubsTitle').textContent = own ? 'Dein Verein' : 'Gegner wählen';
+  $('clubsSub').textContent = own ? 'Für welchen Verein spielst du?' : 'Je mehr Sterne, desto stärker der Bot!';
+  const clubs = own ? CLUBS : CLUBS.filter(c => c.id !== P().club);
+  renderClubGrid($('clubsGrid'), clubs, own ? P().club : null, id => {
+    audio();
+    if (own) { P().club = id; saveProfiles(); openMenu(); }
+    else startMatch(id);
+  });
+}
+$('clubsBack').onclick = () => openMenu();
+
+/* ================= Levelauswahl ================= */
+function openLevels() {
+  screen = 'levels'; G = null; M = null;
+  hideAllScreens(); show('levels');
+  const grid = $('lvlGrid');
+  grid.innerHTML = '';
+  const p = P();
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement('button');
+    b.className = 'lvlCard' + (unlocked(i) ? '' : ' locked');
+    if (unlocked(i)) {
+      b.innerHTML = (i + 1) + '<span class="st">' + '★'.repeat(p.stars[i]) + '☆'.repeat(3 - p.stars[i]) + '</span>';
+      b.onclick = () => { audio(); startLevel(i); };
+    } else b.innerHTML = '🔒';
+    grid.appendChild(b);
+  });
+}
+$('lvlBack').onclick = () => openMenu();
+
+/* ================= Szenen-Start ================= */
+function baseScene(lv, mode) {
+  return {
+    mode, lv,
+    ball: { ...layout().ballStart }, carrier: -1,
+    phase: 'aim', flight: null,
+    keeper: { t: 0, dive: null },
+    msg: null, confetti: [], resultAt: 0, timer: null,
+    passes: 0,
+  };
+}
+
+function startLevel(i) {
+  const lv = LEVELS[i];
+  G = baseScene(lv, 'level');
+  G.idx = i; G.attemptsLeft = lv.tries; G.failed = 0;
+  M = null;
+  screen = 'game';
+  hideAllScreens(); show('hud');
+  updateHUD();
+}
+
+/* ================= Match gegen Bot ================= */
+function startMatch(oppId) {
+  M = { opp: clubById(oppId), round: 1, total: 5, my: 0, op: 0, turn: 'me' };
+  screen = 'game';
+  hideAllScreens(); show('hud');
+  beginAttack();
+}
+
+function genAttackLevel(str) {
+  const mates = [
+    [0.16 + Math.random() * 0.08, 0.56 + Math.random() * 0.1],
+    [0.74 + Math.random() * 0.09, 0.46 + Math.random() * 0.12],
+  ];
+  const defs = [];
+  const n = Math.max(1, Math.min(4, Math.round(1 + str * 2.5 + (Math.random() - 0.5))));
+  let guard = 0;
+  while (defs.length < n && guard++ < 60) {
+    const cand = [0.28 + Math.random() * 0.44, 0.4 + Math.random() * 0.28];
+    const ok = defs.every(d => Math.hypot(d[0] - cand[0], d[1] - cand[1]) > 0.14) &&
+      mates.every(m => Math.hypot(m[0] - cand[0], m[1] - cand[1]) > 0.13);
+    if (ok) defs.push(cand);
+  }
+  return { name: 'Angriff', hint: '', keeper: 0.3 + 0.55 * str, mates, defs, tries: 1 };
+}
+
+function beginAttack() {
+  G = baseScene(genAttackLevel(M.opp.str), 'match');
+  setMsg('Dein Angriff!', '#fde047', 1.0);
+  updateHUD();
+}
+
+function beginDefend() {
+  const L = layout();
+  const striker = { x: 0.44 + Math.random() * 0.12, y: 0.66 };
+  G = baseScene({ name: 'Abwehr', hint: '', keeper: 0, mates: [], defs: [], tries: 1 }, 'defend');
+  G.phase = 'defwait';
+  G.striker = striker;
+  G.ball = { ...striker };
+  G.defT = 0;
+  G.myDive = null;
+  setMsg('Halte den Schuss!', '#93c5fd', 1.0);
+  updateHUD();
+}
+
+function attackOver(scored) {
+  if (scored) { if (M.turn === 'me') M.my++; else M.op++; }
+  updateHUD();
+  G.timer = { at: time + 1.35, fn: nextTurn };
+}
+
+function nextTurn() {
+  if (M.turn === 'me') { M.turn = 'op'; beginDefend(); }
+  else {
+    M.round++;
+    if (M.round > M.total) return endMatch();
+    M.turn = 'me';
+    beginAttack();
+  }
+}
+
+function endMatch() {
+  const p = P(), c = myClub();
+  p.gf += M.my; p.ga += M.op;
+  let title, txt;
+  if (M.my > M.op) { p.w++; title = '🏆 Sieg!'; txt = 'Stark gespielt, ' + p.name + '!'; }
+  else if (M.my === M.op) { p.d++; title = 'Unentschieden'; txt = 'Knapp! Beim nächsten Mal klappt es.'; }
+  else { p.l++; title = 'Verloren…'; txt = 'Kopf hoch — fordere ' + M.opp.name + ' gleich nochmal heraus!'; }
+  saveProfiles();
+  endCtx = 'match';
+  G = null;
+  sndWhistle();
+  $('endTitle').textContent = title;
+  $('endScore').textContent = c.short + ' ' + M.my + ' : ' + M.op + ' ' + M.opp.short;
+  show('endov'); hide('hud');
+  $('endScore').classList.remove('hidden');
+  $('endStars').textContent = '';
+  $('endText').textContent = txt;
+  $('nextBtn').classList.add('hidden');
+}
+
+/* ================= HUD ================= */
+function updateHUD() {
+  if (!G) return;
+  const chip = $('passChip');
+  chip.classList.add('hidden');
+  if (G.mode === 'level') {
+    $('lvlName').textContent = 'Level ' + (G.idx + 1) + ' — ' + G.lv.name;
+    $('lvlHint').textContent = G.lv.hint + (myControl() === 'tap' ? ' (Tippen: Ziel antippen)' : '');
+    $('tries').textContent = '⚽'.repeat(G.attemptsLeft) + '·'.repeat(Math.max(0, G.lv.tries - G.attemptsLeft));
+    if (G.lv.requirePass) { chip.classList.remove('hidden'); chip.textContent = 'Pässe: ' + G.passes + '/' + G.lv.requirePass; }
+  } else {
+    const c = myClub();
+    $('lvlName').textContent = c.short + ' ' + M.my + ' : ' + M.op + ' ' + M.opp.short;
+    $('tries').textContent = 'Runde ' + M.round + '/' + M.total;
+    $('lvlHint').textContent = G.mode === 'defend'
+      ? 'Abwehr! Tippe die Torzone, in die du hechten willst.'
+      : (myControl() === 'tap' ? 'Dein Angriff — tippe dahin, wo der Ball hinsoll!' : 'Dein Angriff — zieh deine Linie!');
+  }
+}
+$('backBtn').onclick = () => { openMenu(); };
+
+/* ================= Endscreen (Level) ================= */
+function endLevel(success) {
+  G.phase = 'done';
+  endCtx = 'level';
+  sndWhistle();
+  const p = P();
+  if (success) {
+    const used = G.failed + 1;
+    const s = used <= 1 ? 3 : used === 2 ? 2 : 1;
+    if (s > p.stars[G.idx]) { p.stars[G.idx] = s; saveProfiles(); }
+    $('endTitle').textContent = G.idx === LEVELS.length - 1 ? '🏆 Alle Level geschafft!' : 'Level geschafft!';
+    $('endStars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+    $('endText').textContent = used === 1 ? 'Perfekt — beim ersten Versuch!' : 'Geschafft mit ' + used + ' Versuchen.';
+    $('nextBtn').classList.toggle('hidden', G.idx + 1 >= LEVELS.length);
+  } else {
+    $('endTitle').textContent = 'Keine Versuche mehr';
+    $('endStars').textContent = '';
+    $('endText').textContent = 'Kopf hoch — probier es gleich nochmal!';
+    $('nextBtn').classList.add('hidden');
+  }
+  $('endScore').classList.add('hidden');
+  hide('hud'); show('endov');
+}
+$('retryBtn').onclick = () => { endCtx === 'match' ? startMatch(M.opp.id) : startLevel(G.idx); };
+$('homeBtn').onclick = () => { openMenu(); };
+$('nextBtn').onclick = () => { if (G && G.idx + 1 < LEVELS.length) startLevel(G.idx + 1); else openMenu(); };
+
+/* ================= Eingabe ================= */
+function evPt(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+cv.addEventListener('pointerdown', e => {
+  audio();
+  if (screen !== 'game' || !G) return;
+  const L = layout(), p = evPt(e);
+
+  // Abwehr: Torzone zum Hechten antippen
+  if (G.phase === 'defwait') {
+    const mX = L.gw * 0.09, mYt = L.gh * 0.3, mYb = L.gh * 0.2;
+    if (p.x > L.gx0 - mX && p.x < L.gx1 + mX && p.y > L.gyTop - mYt && p.y < L.gy + mYb) {
+      G.myDive = zoneOf(L, { x: Math.max(L.gx0 + 1, Math.min(L.gx1 - 1, p.x)), y: Math.max(L.gyTop + 1, Math.min(L.gy - 1, p.y)) });
+      sndPass();
+    }
+    return;
+  }
+
+  if (G.phase !== 'aim') return;
+  const bp = px(L, G.ball);
+
+  if (dist(p, bp) < Math.max(L.ballR * 4, 44)) {
+    drag = true; raw = [bp, p];
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    return;
+  }
+  // Tipp-Steuerung: Ziel antippen = Schuss/Pass dorthin
+  if (myControl() === 'tap') {
+    const d = dist(p, bp);
+    if (d < 40) return;
+    const n = Math.max(2, Math.floor(d / 6));
+    const pts = [];
+    for (let i = 0; i <= n; i++) pts.push({ x: bp.x + (p.x - bp.x) * i / n, y: bp.y + (p.y - bp.y) * i / n });
+    shoot(pts);
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = evPt(e);
+  if (dist(p, raw[raw.length - 1]) > 4 && raw.length < 500) raw.push(p);
+});
+cv.addEventListener('pointerup', e => {
+  if (!drag) return;
+  drag = false;
+  const path = processPath(raw);
+  raw = [];
+  if (path.length < 2 || pathLen(path) < 40) return;
+  shoot(path);
+});
+cv.addEventListener('pointercancel', () => { drag = false; raw = []; });
+window.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ================= Pfad-Verarbeitung ================= */
+function processPath(pts) {
+  if (pts.length < 3) return pts.slice();
+  const dense = [pts[0]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const steps = Math.max(1, Math.ceil(dist(p1, p2) / 4));
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps, t2 = t * t, t3 = t2 * t;
+      dense.push({
+        x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+        y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+      });
+    }
+  }
+  const spacing = 6, out = [dense[0]];
+  let carry = 0;
+  for (let i = 1; i < dense.length; i++) {
+    let a = dense[i - 1], b = dense[i], d = dist(a, b);
+    while (carry + d >= spacing) {
+      const t = (spacing - carry) / d;
+      const np = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      out.push(np); a = np; d = dist(a, b); carry = 0;
+    }
+    carry += d;
+  }
+  out.push(dense[dense.length - 1]);
+  return out;
+}
+function pathLen(p) { let l = 0; for (let i = 1; i < p.length; i++) l += dist(p[i - 1], p[i]); return l; }
+
+/* Lenk-Limit: lenken ja, aber nicht beliebig scharf (Mindest-Kurvenradius) */
+function steerPath(pts) {
+  if (pts.length < 3) return pts.slice();
+  const L = layout(), spacing = 6;
+  const maxTurn = spacing / (L.S * 0.34);
+  const out = [{ ...pts[0] }];
+  let cur = { ...pts[0] };
+  let dir = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+  for (let i = 1; i < pts.length; i++) {
+    const want = Math.atan2(pts[i].y - cur.y, pts[i].x - cur.x);
+    let d = want - dir;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    dir += Math.max(-maxTurn, Math.min(maxTurn, d));
+    cur = { x: cur.x + Math.cos(dir) * spacing, y: cur.y + Math.sin(dir) * spacing };
+    out.push({ ...cur });
+  }
+  return out;
+}
+
+/* Nach dem Linienende rollt der Ball noch ein Stück aus */
+function extendRollout(pts) {
+  const last = pts.length - 1;
+  if (last < 1) return { path: pts.slice(), rollStart: Math.max(0, last) };
+  const L = layout();
+  const a = pts[Math.max(0, last - 3)], b = pts[last];
+  const dir = Math.atan2(b.y - a.y, b.x - a.x);
+  const roll = Math.min(Math.max(pathLen(pts) * 0.45, L.S * 0.1), L.S * 0.55);
+  const path = pts.slice();
+  for (let i = 1; i <= Math.floor(roll / 6); i++)
+    path.push({ x: b.x + Math.cos(dir) * 6 * i, y: b.y + Math.sin(dir) * 6 * i });
+  return { path, rollStart: last };
+}
+
+/* ================= Auswertung ================= */
+function zoneOf(L, p) {
+  return { zx: Math.max(0, Math.min(2, Math.floor((p.x - L.gx0) / (L.gw / 3)))), zy: p.y < L.gy - L.gh / 2 ? 1 : 0 };
+}
+function saveProb(zx, zy) {
+  if (zx === 1) return zy ? 0.8 : 0.95;
+  return zy ? 0.5 : 0.72;
+}
+function keeperPlan(zone, skill) {
+  const guessed = Math.random() < skill;
+  let dive;
+  if (guessed) dive = { ...zone };
+  else {
+    const others = [];
+    for (let zx = 0; zx < 3; zx++) for (let zy = 0; zy < 2; zy++)
+      if (zx !== zone.zx || zy !== zone.zy) others.push({ zx, zy });
+    dive = others[(Math.random() * others.length) | 0];
+  }
+  let save = false;
+  if (dive.zx === zone.zx && dive.zy === zone.zy) save = Math.random() < saveProb(zone.zx, zone.zy) * (0.72 + 0.35 * skill);
+  else if (dive.zx === zone.zx) save = Math.random() < 0.3;
+  return { dive, save };
+}
+
+function defRadius(L, d) { return L.S * 0.075 * perspScale(L, d.y * H); }
+function mateRadius(L, m) { return L.S * 0.09 * perspScale(L, m.y * H); }
+
+function shoot(base) {
+  const L = layout(), lv = G.lv;
+  const { path, rollStart } = extendRollout(steerPath(base));
+  const last = path.length - 1;
+
+  let outcome = null;
+  for (let i = 4; i <= last && !outcome; i++) {
+    const p = path[i];
+    for (let d = 0; d < lv.defs.length; d++) {
+      const dp = { x: lv.defs[d][0] * W, y: lv.defs[d][1] * H };
+      if (dist(p, dp) < defRadius(L, { y: lv.defs[d][1] })) { outcome = { type: 'intercept', at: i, def: d }; break; }
+    }
+    if (outcome) break;
+    if (p.x > L.gx0 && p.x < L.gx1 && p.y > L.gyTop && p.y < L.gy) {
+      let j = i;
+      while (j + 1 <= last) {
+        const q = path[j + 1];
+        if (q.x > L.gx0 && q.x < L.gx1 && q.y > L.gyTop && q.y < L.gy) j++;
+        else break;
+      }
+      const zone = zoneOf(L, path[j]);
+      const plan = lv.keeper ? keeperPlan(zone, lv.keeper) : { dive: null, save: false };
+      if (plan.save) outcome = { type: 'save', at: j, zone, dive: plan.dive };
+      else if (lv.target && (zone.zx !== lv.target.zx || zone.zy !== lv.target.zy)) outcome = { type: 'wrongzone', at: Math.min(j + 1, last), zone, dive: plan.dive };
+      else if (lv.requirePass && G.passes < lv.requirePass) outcome = { type: 'nopass', at: Math.min(j + 1, last), zone, dive: plan.dive };
+      else outcome = { type: 'goal', at: Math.min(j + 1, last), zone, dive: plan.dive };
+      break;
+    }
+    for (let m = 0; m < lv.mates.length; m++) {
+      if (m === G.carrier) continue;
+      if (dist(p, { x: lv.mates[m][0] * W, y: lv.mates[m][1] * H }) < mateRadius(L, { y: lv.mates[m][1] })) { outcome = { type: 'pass', at: i, mate: m }; break; }
+    }
+  }
+  if (!outcome) {
+    const end = path[last];
+    outcome = {
+      type: 'miss', at: last,
+      over: end.x > L.gx0 && end.x < L.gx1 && end.y <= L.gyTop,
+      short: end.y > L.gy + (H - L.gy) * 0.3,
+    };
+  }
+
+  G.phase = 'flight';
+  G.flight = { path, rollStart, s: 0, spacing: 6, outcome, done: false, bounce: null, rot: 0 };
+  G.keeper.t = 0;
+  G.keeper.dive = outcome.dive || null;
+  sndKick(outcome.type === 'pass' ? 0.6 : 1);
+}
+
+/* ================= Bot-Schuss (Abwehrphase) ================= */
+function botShoot() {
+  const L = layout(), str = M.opp.str;
+  let zone = null;
+  if (Math.random() > 0.16 - 0.09 * str) {   // sonst: daneben
+    const corner = Math.random() < 0.35 + 0.5 * str;
+    const zx = corner ? (Math.random() < 0.5 ? 0 : 2) : 1;
+    const zy = Math.random() < 0.3 + 0.45 * str ? 1 : 0;
+    zone = { zx, zy };
+  }
+  let tp;
+  if (zone) {
+    tp = {
+      x: L.gx0 + (zone.zx + 0.2 + Math.random() * 0.6) * L.gw / 3,
+      y: (zone.zy ? L.gyTop : L.gyTop + L.gh / 2) + (0.2 + Math.random() * 0.6) * L.gh / 2,
+    };
+  } else {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    tp = { x: (side < 0 ? L.gx0 : L.gx1) + side * L.gw * (0.06 + Math.random() * 0.1), y: L.gyTop + Math.random() * L.gh };
+  }
+  // Flugbahn: leichte Kurve
+  const sp = px(L, G.striker);
+  const mid = { x: (sp.x + tp.x) / 2 + (Math.random() - 0.5) * W * 0.12, y: (sp.y + tp.y) / 2 };
+  const path = [];
+  const n = Math.max(12, Math.floor((dist(sp, mid) + dist(mid, tp)) / 6));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    path.push({ x: u * u * sp.x + 2 * u * t * mid.x + t * t * tp.x, y: u * u * sp.y + 2 * u * t * mid.y + t * t * tp.y });
+  }
+
+  let type;
+  if (!zone) type = 'botwide';
+  else {
+    const dv = G.myDive;
+    let save = false;
+    if (dv && dv.zx === zone.zx && dv.zy === zone.zy) save = Math.random() < Math.min(0.95, saveProb(zone.zx, zone.zy) * 1.15);
+    else if (dv && dv.zx === zone.zx) save = Math.random() < 0.35;
+    else if (!dv && zone.zx === 1 && zone.zy === 0) save = Math.random() < 0.6;   // stehen geblieben, Ball in die Mitte
+    type = save ? 'botsave' : 'botgoal';
+  }
+  G.phase = 'flight';
+  G.flight = { path, rollStart: path.length - 1, s: 0, spacing: 6, outcome: { type, at: path.length - 1, zone }, done: false, bounce: null, rot: 0 };
+  G.keeper.dive = G.myDive;   // du bist der Torwart
+  G.keeper.t = 0;
+  sndKick(1);
+}
+
+/* ================= Update ================= */
+function setMsg(text, color, dur) { if (G) G.msg = { text, color, t0: time, dur: dur || 1.1 }; }
+
+function finishAttempt(text, color) {
+  setMsg(text, color || '#f87171');
+  if (G.mode === 'level') {
+    G.failed++; G.attemptsLeft--;
+    updateHUD();
+    G.resultAt = time + 1.15;
+  } else {
+    attackOver(false);
+  }
+}
+
+function update(dt) {
+  if (!G || screen !== 'game') return;
+
+  if (G.timer && time >= G.timer.at) { const fn = G.timer.fn; G.timer = null; fn(); if (!G) return; }
+
+  if (G.resultAt && time >= G.resultAt && G.mode === 'level') {
+    G.resultAt = 0;
+    if (G.won) { endLevel(true); return; }
+    if (G.attemptsLeft <= 0) { endLevel(false); return; }
+    const L = layout();
+    G.ball = { ...L.ballStart }; G.carrier = -1; G.passes = 0;
+    G.keeper = { t: 0, dive: null };
+    G.phase = 'aim'; G.flight = null;
+    updateHUD();
+  }
+
+  // Abwehr: Anlauf des Bots
+  if (G.phase === 'defwait') {
+    G.defT += dt;
+    if (G.defT >= 1.7) botShoot();
+  }
+
+  const f = G.flight;
+  if (G.phase === 'flight' && f) {
+    if (f.bounce) {
+      f.bounce.t += dt;
+      if (f.bounce.t >= 0.4 && !f.done) f.done = true;
+    } else {
+      const L = layout();
+      let speed = Math.max(W, H) * 1.45;
+      const curIdx = f.s / f.spacing;
+      if (curIdx > f.rollStart) {
+        const t = (curIdx - f.rollStart) / Math.max(1, f.path.length - 1 - f.rollStart);
+        speed *= Math.max(0.22, 1 - 0.9 * t);
+      }
+      f.s += speed * dt;
+      const idx = f.s / f.spacing;
+      f.rot += speed * dt / (L.ballR * 2);
+
+      const stopIdx = f.outcome.at != null ? f.outcome.at : f.path.length - 1;
+      if (G.keeper.dive) {
+        const prog = idx / Math.max(1, stopIdx);
+        G.keeper.t = Math.max(0, Math.min(1, (prog - 0.25) / 0.55));
+      }
+      if (idx >= stopIdx) {
+        f.s = stopIdx * f.spacing;
+        const o = f.outcome;
+        if (!f.resolved) {
+          f.resolved = true;
+          const endP = f.path[stopIdx];
+          G.ball = { x: endP.x / W, y: endP.y / H };
+          switch (o.type) {
+            case 'goal': {
+              G.keeper.t = 1;
+              setMsg('TOOOR!', '#fde047', 1.4);
+              sndGoal(); spawnConfetti(endP);
+              if (G.mode === 'level') { G.won = true; G.resultAt = time + 1.5; }
+              else attackOver(true);
+              break;
+            }
+            case 'save': {
+              G.keeper.t = 1;
+              sndSave();
+              f.bounce = { t: 0, vx: (Math.random() - 0.5) * 300, vy: 260 };
+              finishAttempt('Gehalten!');
+              break;
+            }
+            case 'wrongzone': {
+              G.keeper.t = 1; sndSave();
+              finishAttempt('Tor – aber nicht in die markierte Ecke!', '#fdba74');
+              break;
+            }
+            case 'nopass': {
+              G.keeper.t = 1; sndSave();
+              finishAttempt('Schön – aber erst ' + G.lv.requirePass + ' Pass' + (G.lv.requirePass > 1 ? 'e' : '') + ' spielen!', '#fdba74');
+              break;
+            }
+            case 'intercept': {
+              sndSave();
+              f.bounce = { t: 0, vx: (Math.random() - 0.5) * 220, vy: 180 };
+              f.flashDef = o.def;
+              finishAttempt('Abgefangen!');
+              break;
+            }
+            case 'miss': {
+              sndMiss();
+              finishAttempt(o.over ? 'Drüber!' : o.short ? 'Zu kurz!' : 'Vorbei!');
+              break;
+            }
+            case 'pass': {
+              const m = G.lv.mates[o.mate];
+              G.ball = { x: m[0], y: m[1] };
+              G.carrier = o.mate;
+              G.passes++;
+              setMsg('Guter Pass!', '#93c5fd', 0.7);
+              sndPass();
+              updateHUD();
+              setTimeout(() => { if (G && G.flight === f) { G.phase = 'aim'; G.flight = null; } }, 250);
+              break;
+            }
+            /* --- Abwehr-Ausgänge (du bist der Torwart) --- */
+            case 'botsave': {
+              G.keeper.t = 1;
+              setMsg('GEHALTEN! 🧤', '#4ade80', 1.3);
+              sndSave(); spawnConfetti(endP);
+              f.bounce = { t: 0, vx: (Math.random() - 0.5) * 300, vy: 260 };
+              attackOver(false);
+              break;
+            }
+            case 'botgoal': {
+              G.keeper.t = 1;
+              setMsg('Gegentor…', '#f87171', 1.3);
+              sndMiss();
+              attackOver(true);
+              break;
+            }
+            case 'botwide': {
+              G.keeper.t = 1;
+              setMsg('Vorbei — Glück gehabt!', '#93c5fd', 1.2);
+              sndWhistle();
+              attackOver(false);
+              break;
+            }
+          }
+        }
+      } else {
+        const i0 = Math.floor(idx), t = idx - i0;
+        const a = f.path[i0], b = f.path[Math.min(i0 + 1, f.path.length - 1)];
+        G.ball = { x: (a.x + (b.x - a.x) * t) / W, y: (a.y + (b.y - a.y) * t) / H };
+      }
+    }
+  }
+
+  for (let i = G.confetti.length - 1; i >= 0; i--) {
+    const c = G.confetti[i];
+    c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 700 * dt; c.r += c.vr * dt;
+    if (c.t > 1.6) G.confetti.splice(i, 1);
+  }
+}
+
+function spawnConfetti(p) {
+  const cols = ['#fde047', '#f97316', '#22d3ee', '#a78bfa', '#4ade80', '#f472b6'];
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 380;
+    G.confetti.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 240, vr: (Math.random() - 0.5) * 14, r: Math.random() * Math.PI, t: 0, c: cols[i % cols.length], s: 4 + Math.random() * 5 });
+  }
+}
+
+/* ================= Rendering ================= */
+let crowdCache = null;
+
+function render() {
+  const L = layout();
+  ctx.clearRect(0, 0, W, H);
+  drawStadium(L);
+  drawPitch(L);
+  drawGoal(L);
+  if (screen !== 'game' || !G) return;
+
+  if (G.mode === 'defend') drawZoneOverlay(L);
+  drawKeeper(L);
+
+  const oppC = M ? M.opp : null;
+  const mineC = myClub();
+  const defJersey = G.mode === 'level'
+    ? (colorDist(mineC.c1, '#ef4444') < 150 ? '#1f2937' : '#ef4444')
+    : oppC.c1;
+  const ents = [];
+  G.lv.defs.forEach((d, i) => ents.push({ y: d[1], f: () => drawFieldPlayer(L, d, defJersey, shade(defJersey, -0.45), G.flight && i === G.flight.flashDef) }));
+  G.lv.mates.forEach((m, i) => ents.push({ y: m[1], f: () => drawMate(L, m, i, mineC) }));
+  if (G.mode === 'defend') ents.push({ y: G.striker.y, f: () => drawStriker(L, oppC) });
+  ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
+
+  drawAimHelpers(L);
+  drawBall(L);
+  if (drag && raw.length > 1) drawAimLine(L);
+  drawConfetti();
+  drawMsg(L);
+}
+
+function drawStadium(L) {
+  if (!crowdCache) {
+    crowdCache = document.createElement('canvas');
+    crowdCache.width = Math.max(1, W); crowdCache.height = Math.max(1, Math.ceil(L.horizonY));
+    const c2 = crowdCache.getContext('2d');
+    const g = c2.createLinearGradient(0, 0, 0, crowdCache.height);
+    g.addColorStop(0, '#141e33'); g.addColorStop(1, '#2b3a5e');
+    c2.fillStyle = g; c2.fillRect(0, 0, crowdCache.width, crowdCache.height);
+    const cols = ['#7c8db0', '#c2703d', '#d9c07a', '#8aa17c', '#b06a6a', '#6a7fb0'];
+    for (let i = 0; i < 900; i++) {
+      c2.fillStyle = cols[i % cols.length];
+      c2.globalAlpha = 0.35 + Math.random() * 0.3;
+      c2.fillRect(Math.random() * crowdCache.width, crowdCache.height * 0.25 + Math.random() * crowdCache.height * 0.75, 2.5, 2.5);
+    }
+    c2.globalAlpha = 1;
+  }
+  ctx.drawImage(crowdCache, 0, 0);
+  ctx.fillStyle = '#0f2d4d';
+  ctx.fillRect(0, L.horizonY - L.S * 0.02, W, L.S * 0.04);
+}
+
+function drawPitch(L) {
+  const g = ctx.createLinearGradient(0, L.horizonY, 0, H);
+  g.addColorStop(0, '#2f9e46'); g.addColorStop(1, '#37b350');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, L.horizonY, W, H - L.horizonY);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.055)';
+  const n = 9;
+  for (let i = 0; i < n; i += 2) {
+    const y0 = L.horizonY + (H - L.horizonY) * Math.pow(i / n, 1.55);
+    const y1 = L.horizonY + (H - L.horizonY) * Math.pow((i + 1) / n, 1.55);
+    ctx.fillRect(0, y0, W, y1 - y0);
+  }
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = Math.max(2, L.S * 0.006);
+  const farW = L.gw * 2.1, nearW = W * 2.4;
+  ctx.beginPath();
+  ctx.moveTo(L.cx - farW / 2, L.gy); ctx.lineTo(L.cx - nearW / 2, H);
+  ctx.moveTo(L.cx + farW / 2, L.gy); ctx.lineTo(L.cx + nearW / 2, H);
+  ctx.moveTo(L.cx - farW / 2, L.gy); ctx.lineTo(L.cx + farW / 2, L.gy);
+  ctx.stroke();
+
+  const boxFar = L.gw * 1.6, boxY = L.gy + (H - L.gy) * 0.34, boxNear = L.gw * 2.6;
+  ctx.beginPath();
+  ctx.moveTo(L.cx - boxFar / 2, L.gy); ctx.lineTo(L.cx - boxNear / 2, boxY);
+  ctx.lineTo(L.cx + boxNear / 2, boxY); ctx.lineTo(L.cx + boxFar / 2, L.gy);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.beginPath(); ctx.arc(L.cx, L.gy + (H - L.gy) * 0.42, L.S * 0.006, 0, 7); ctx.fill();
+}
+
+function drawGoal(L) {
+  const { gx0, gx1, gy, gyTop, gw, gh } = L;
+  const d = gh * 0.35;
+  const bx0 = gx0 + d * 0.5, bx1 = gx1 - d * 0.5, byTop = gyTop + d * 0.35, byBot = gy - d * 0.3;
+
+  if (screen === 'game' && G && G.lv.target) {
+    const z = G.lv.target;
+    const zx0 = gx0 + z.zx * gw / 3, zy0 = z.zy ? gyTop : gyTop + gh / 2;
+    ctx.fillStyle = 'rgba(253,224,71,' + (0.18 + 0.12 * Math.sin(time * 5)) + ')';
+    ctx.fillRect(zx0, zy0, gw / 3, gh / 2);
+    ctx.strokeStyle = 'rgba(253,224,71,0.9)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.strokeRect(zx0 + 1, zy0 + 1, gw / 3 - 2, gh / 2 - 2);
+    ctx.setLineDash([]);
+  }
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const nV = 14, nH = 6;
+  for (let i = 0; i <= nV; i++) {
+    const t = i / nV;
+    ctx.moveTo(gx0 + t * gw, gyTop);
+    ctx.lineTo(bx0 + t * (bx1 - bx0), byTop);
+    ctx.moveTo(bx0 + t * (bx1 - bx0), byTop);
+    ctx.lineTo(bx0 + t * (bx1 - bx0), byBot);
+  }
+  for (let i = 0; i <= nH; i++) {
+    const t = i / nH;
+    ctx.moveTo(bx0, byTop + t * (byBot - byTop));
+    ctx.lineTo(bx1, byTop + t * (byBot - byTop));
+  }
+  ctx.moveTo(gx0, gy); ctx.lineTo(bx0, byBot);
+  ctx.moveTo(gx1, gy); ctx.lineTo(bx1, byBot);
+  ctx.moveTo(gx0, gyTop); ctx.lineTo(bx0, byTop);
+  ctx.moveTo(gx1, gyTop); ctx.lineTo(bx1, byTop);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(4, L.S * 0.014);
+  ctx.beginPath();
+  ctx.moveTo(gx0, gy); ctx.lineTo(gx0, gyTop);
+  ctx.lineTo(gx1, gyTop); ctx.lineTo(gx1, gy);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+
+/* Torzonen beim Verteidigen */
+function drawZoneOverlay(L) {
+  if (G.phase !== 'defwait') return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  for (let i = 1; i < 3; i++) {
+    ctx.beginPath(); ctx.moveTo(L.gx0 + i * L.gw / 3, L.gyTop); ctx.lineTo(L.gx0 + i * L.gw / 3, L.gy); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(L.gx0, L.gyTop + L.gh / 2); ctx.lineTo(L.gx1, L.gyTop + L.gh / 2); ctx.stroke();
+  ctx.setLineDash([]);
+  if (G.myDive) {
+    const z = G.myDive;
+    const zx0 = L.gx0 + z.zx * L.gw / 3, zy0 = z.zy ? L.gyTop : L.gyTop + L.gh / 2;
+    ctx.fillStyle = 'rgba(74,222,128,' + (0.25 + 0.12 * Math.sin(time * 6)) + ')';
+    ctx.fillRect(zx0, zy0, L.gw / 3, L.gh / 2);
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(zx0 + 1, zy0 + 1, L.gw / 3 - 2, L.gh / 2 - 2);
+  }
+  ctx.restore();
+}
+
+/* --- Figuren --- */
+function drawFigureAt(x, y, h, jersey, shorts, armsUp) {
+  ctx.save();
+  ctx.translate(x, y);
+  const w = h * 0.42;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath(); ctx.ellipse(0, 2, w * 0.7, h * 0.09, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#f1c27d'; ctx.lineWidth = h * 0.085; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.16, -h * 0.34); ctx.lineTo(-w * 0.2, 0);
+  ctx.moveTo(w * 0.16, -h * 0.34); ctx.lineTo(w * 0.2, 0);
+  ctx.stroke();
+  ctx.fillStyle = shorts;
+  ctx.beginPath(); ctx.roundRect(-w * 0.32, -h * 0.5, w * 0.64, h * 0.2, h * 0.05); ctx.fill();
+  ctx.strokeStyle = jersey; ctx.lineWidth = h * 0.085;
+  ctx.beginPath();
+  if (armsUp) {
+    ctx.moveTo(-w * 0.3, -h * 0.7); ctx.lineTo(-w * 0.52, -h * 1.02);
+    ctx.moveTo(w * 0.3, -h * 0.7); ctx.lineTo(w * 0.52, -h * 1.02);
+  } else {
+    ctx.moveTo(-w * 0.3, -h * 0.72); ctx.lineTo(-w * 0.44, -h * 0.44);
+    ctx.moveTo(w * 0.3, -h * 0.72); ctx.lineTo(w * 0.44, -h * 0.44);
+  }
+  ctx.stroke();
+  ctx.fillStyle = jersey;
+  ctx.beginPath(); ctx.roundRect(-w * 0.35, -h * 0.78, w * 0.7, h * 0.34, h * 0.07); ctx.fill();
+  ctx.fillStyle = '#f1c27d';
+  ctx.beginPath(); ctx.arc(0, -h * 0.9, h * 0.125, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawFieldPlayer(L, d, jersey, shorts, flash) {
+  const x = d[0] * W, y = d[1] * H;
+  const h = L.S * 0.16 * perspScale(L, y);
+  const bob = Math.sin(time * 2.4 + d[0] * 20) * h * 0.02;
+  if (flash) { ctx.save(); ctx.shadowColor = '#fff'; ctx.shadowBlur = 18; }
+  drawFigureAt(x, y + bob, h, jersey, shorts, false);
+  if (flash) ctx.restore();
+}
+
+function drawMate(L, m, i, club) {
+  const x = m[0] * W, y = m[1] * H;
+  if (G.carrier !== i && G.phase === 'aim') {
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2, mateRadius(L, { y: m[1] }), mateRadius(L, { y: m[1] }) * 0.4, 0, 0, 7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  drawFieldPlayer(L, m, club.c1, shade(club.c1, -0.45), false);
+}
+
+function drawStriker(L, club) {
+  const s = G.striker;
+  // Anlauf: kurz vor dem Schuss geht er zum Ball
+  let y = s.y;
+  if (G.phase === 'defwait' && G.defT > 1.2) y = s.y + (G.defT - 1.2) * 0.02;
+  drawFieldPlayer(L, [s.x - 0.018, y - 0.005], club.c1, shade(club.c1, -0.45), false);
+}
+
+function drawKeeper(L) {
+  const isDef = G.mode === 'defend';
+  if (!isDef && !G.lv.keeper) return;
+  const k = G.keeper;
+  const h = L.gh * 0.92;
+  const e = 1 - Math.pow(1 - k.t, 3);
+  let x = L.cx, y = L.gy, rot = 0, armsUp = false;
+
+  if (k.dive) {
+    const zcx = L.gx0 + (k.dive.zx + 0.5) * L.gw / 3;
+    x = L.cx + (zcx - L.cx) * e * 0.8;
+    armsUp = true;
+    const dir = Math.sign(zcx - L.cx);
+    if (dir !== 0) {
+      rot = dir * e * (k.dive.zy ? 1.0 : 1.35);
+      y -= e * (k.dive.zy ? L.gh * 0.25 : 0);
+    } else if (k.dive.zy) y -= e * L.gh * 0.45;
+  } else {
+    x += Math.sin(time * 1.8) * L.gw * 0.02;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  // Dein Torwart trägt Vereinsfarben-Stutzen: kleines Detail über die Hose
+  drawFigureAt(0, 0, h, isDef ? '#4ade80' : '#facc15', isDef ? shade(myClub().c1, -0.3) : '#111827', armsUp || !!k.dive);
+  ctx.restore();
+}
+
+function drawBall(L) {
+  const p = px(L, G.ball);
+  const sc = perspScale(L, p.y);
+  const r = L.ballR * sc;
+  let bx = p.x, by = p.y, rot = G.flight ? G.flight.rot : 0;
+  if (G.flight && G.flight.bounce) {
+    const b = G.flight.bounce;
+    bx += b.vx * b.t; by += b.vy * b.t - 500 * b.t * b.t;
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.ellipse(bx, by + r * 0.5, r * 0.9, r * 0.35, 0, 0, 7); ctx.fill();
+  ctx.save();
+  ctx.translate(bx, by - r * 0.4);
+  ctx.rotate(rot * 0.15);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#1f2937';
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2;
+    ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.16, 0, 7); ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, 7); ctx.fill();
+  ctx.restore();
+
+  if (G.phase === 'aim' && !drag) {
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 + 0.3 * Math.sin(time * 4)) + ')';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bx, by - r * 0.4, r * (1.7 + 0.25 * Math.sin(time * 4)), 0, 7); ctx.stroke();
+  }
+}
+
+function drawAimHelpers(L) {
+  if (!drag && !(myControl() === 'tap' && G.phase === 'aim')) return;
+  if (G.phase !== 'aim' && !drag) return;
+  G.lv.defs.forEach(d => {
+    const x = d[0] * W, y = d[1] * H, r = defRadius(L, { y: d[1] });
+    ctx.fillStyle = 'rgba(239,68,68,0.13)';
+    ctx.strokeStyle = 'rgba(239,68,68,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, 7); ctx.fill(); ctx.stroke();
+  });
+}
+
+function drawAimLine(L) {
+  const base = processPath(raw);
+  if (base.length < 2 || pathLen(base) < 20) return;
+  const { path, rollStart } = extendRollout(steerPath(base));
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([9, 7]);
+  ctx.lineDashOffset = -time * 40;
+  ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 4;
+  ctx.beginPath();
+  ctx.moveTo(path[0].x, path[0].y);
+  for (let i = 1; i <= rollStart; i++) ctx.lineTo(path[i].x, path[i].y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#fff';
+  for (let i = rollStart + 2; i < path.length; i += 3) {
+    ctx.globalAlpha = 0.65 * (1 - (i - rollStart) / (path.length - rollStart));
+    ctx.beginPath(); ctx.arc(path[i].x, path[i].y, 2.2, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const a = path[Math.max(0, rollStart - 2)], b = path[rollStart];
+  const ang = Math.atan2(b.y - a.y, b.x - a.x);
+  ctx.translate(b.x, b.y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, 7); ctx.lineTo(-6, -7); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawConfetti() {
+  G.confetti.forEach(c => {
+    ctx.save();
+    ctx.translate(c.x, c.y); ctx.rotate(c.r);
+    ctx.globalAlpha = Math.max(0, 1 - c.t / 1.6);
+    ctx.fillStyle = c.c;
+    ctx.fillRect(-c.s / 2, -c.s / 2, c.s, c.s * 0.6);
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawMsg(L) {
+  if (!G.msg) return;
+  const m = G.msg, t = time - m.t0;
+  if (t > m.dur) { G.msg = null; return; }
+  const pop = t < 0.25 ? 1 + 0.9 * (1 - t / 0.25) * Math.sin(t / 0.25 * Math.PI) : 1;
+  const alpha = t > m.dur - 0.3 ? (m.dur - t) / 0.3 : 1;
+  ctx.save();
+  ctx.translate(W / 2, H * 0.46);
+  ctx.scale(pop, pop);
+  ctx.globalAlpha = alpha;
+  ctx.font = '800 ' + Math.round(L.S * 0.1) + 'px system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = L.S * 0.02;
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  ctx.strokeText(m.text, 0, 0);
+  ctx.fillStyle = m.color;
+  ctx.fillText(m.text, 0, 0);
+  ctx.restore();
+}
+
+/* ================= Sounds ================= */
+let AC = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur, type, vol, when, slideTo) {
+  if (!AC) return;
+  const t0 = AC.currentTime + (when || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(vol || 0.2, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g).connect(AC.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noise(dur, vol, when, freq) {
+  if (!AC) return;
+  const t0 = AC.currentTime + (when || 0);
+  const len = Math.max(1, (dur * AC.sampleRate) | 0);
+  const buf = AC.createBuffer(1, len, AC.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq || 900; f.Q.value = 0.7;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  src.connect(f).connect(g).connect(AC.destination);
+  src.start(t0);
+}
+const sndKick = v => { if (audio()) { tone(120, 0.12, 'sine', 0.3 * v, 0, 45); noise(0.06, 0.12 * v, 0, 500); } };
+const sndPass = () => sndKick(0.5);
+const sndSave = () => { if (audio()) { tone(90, 0.15, 'sine', 0.3, 0, 60); noise(0.1, 0.15, 0, 300); } };
+const sndMiss = () => { if (audio()) tone(320, 0.3, 'square', 0.08, 0, 140); };
+const sndGoal = () => {
+  if (!audio()) return;
+  tone(523, 0.14, 'square', 0.09); tone(659, 0.14, 'square', 0.09, 0.13); tone(784, 0.3, 'square', 0.1, 0.26);
+  noise(1.4, 0.12, 0, 1200);
+};
+const sndWhistle = () => { if (audio()) { tone(2200, 0.1, 'square', 0.05); tone(2200, 0.22, 'square', 0.05, 0.16); } };
+
+/* ================= Loop & Start ================= */
+let last = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000 || 0.016);
+  last = ts; time += dt;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+resize();
+if (profiles.length === 0) openCreate();
+else openProfiles();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
