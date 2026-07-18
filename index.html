@@ -99,6 +99,40 @@
   #endov .stars { font-size:50px; letter-spacing:8px; color:#fde68a; text-shadow:0 3px 0 rgba(0,0,0,.35); }
   #endTitle { font-size:clamp(28px,7vw,44px); }
   #endScore { font-size:clamp(22px,6vw,34px); font-weight:900; }
+
+  /* Admin-Panel */
+  #adminBtn { position:fixed; left:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:40;
+    width:42px; height:42px; border:0; border-radius:12px; background:rgba(0,0,0,.35); color:#fff;
+    font-size:20px; cursor:pointer; opacity:.45; }
+  #adminBtn.on { opacity:1; background:#fbbf24; box-shadow:0 0 14px rgba(251,191,36,.7); }
+  #adminPanel { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.55); padding:16px; }
+  .apCard { width:min(430px,94vw); max-height:88vh; overflow-y:auto; background:linear-gradient(160deg,#123722,#0a2916);
+    border:2px solid #fbbf24; border-radius:18px; padding:16px; color:#fff; display:flex; flex-direction:column; gap:9px; }
+  .apHead { display:flex; align-items:center; justify-content:space-between; }
+  .apHead h2 { font-size:22px; }
+  .apHead button { border:0; width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.12);
+    color:#fff; font-size:16px; cursor:pointer; }
+  .apSec { font-size:12px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; opacity:.65; margin-top:4px; }
+  .apRow { display:flex; align-items:center; gap:12px; width:100%; border:2px solid rgba(255,255,255,.14);
+    border-radius:13px; background:rgba(255,255,255,.06); color:#fff; cursor:pointer; padding:10px 12px; text-align:left; }
+  .apRow.on { border-color:#fbbf24; background:rgba(251,191,36,.14); }
+  .apTxt { flex:1; display:flex; flex-direction:column; gap:2px; }
+  .apTxt b { font-size:15px; }
+  .apTxt small { font-size:12px; opacity:.75; line-height:1.3; }
+  .apSw { flex:0 0 auto; width:42px; height:24px; border-radius:99px; background:rgba(255,255,255,.2);
+    position:relative; transition:background .15s; }
+  .apSw::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
+    background:#fff; transition:left .15s; }
+  .apRow.on .apSw { background:#22c55e; }
+  .apRow.on .apSw::after { left:21px; }
+  #codeDlg { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.6); padding:16px; }
+  #codeDlg .apCard { align-items:center; text-align:center; gap:12px; width:min(340px,94vw); }
+  #codeInp { width:100%; padding:13px 16px; font-size:22px; letter-spacing:4px; text-align:center; border-radius:12px;
+    border:2px solid rgba(255,255,255,.3); background:rgba(0,0,0,.3); color:#fff; outline:none; }
+  #codeInp:focus { border-color:#fbbf24; }
+  #codeErr { color:#f87171; font-weight:700; font-size:14px; }
 </style>
 </head>
 <body>
@@ -191,6 +225,57 @@
   </div>
 </div>
 
+<!-- Admin -->
+<button id="adminBtn" title="Admin">🔧</button>
+<div id="adminPanel" class="hidden">
+  <div class="apCard">
+    <div class="apHead"><h2>🔧 Admin-Panel</h2><button id="adminClose">✕</button></div>
+    <div class="apSec">Cheats</div>
+    <button class="apRow" data-cheat="alwaysGoal">
+      <span class="apTxt"><b>🎯 Immer treffen</b><small>Jeder Schuss ist ein Tor — Torwart und Verteidiger sind chancenlos.</small></span>
+      <span class="apSw"></span>
+    </button>
+    <button class="apRow" data-cheat="superKeeper">
+      <span class="apTxt"><b>🧤 Super-Torwart</b><small>Dein Torwart hält jeden gegnerischen Schuss.</small></span>
+      <span class="apSw"></span>
+    </button>
+    <button class="apRow" data-cheat="infTries">
+      <span class="apTxt"><b>♾️ Unendliche Versuche</b><small>Im Level-Modus gehen die Versuche nie aus.</small></span>
+      <span class="apSw"></span>
+    </button>
+    <button class="apRow" data-cheat="allLevels">
+      <span class="apTxt"><b>🔓 Alle Level offen</b><small>Alle Level sind sofort spielbar, ohne sie freizuschalten.</small></span>
+      <span class="apSw"></span>
+    </button>
+    <button class="apRow" data-cheat="turbo">
+      <span class="apTxt"><b>🚀 Turbo</b><small>Dein Spieler läuft auf dem Platz viel schneller.</small></span>
+      <span class="apSw"></span>
+    </button>
+    <button class="apRow" data-cheat="freeze">
+      <span class="apTxt"><b>🧊 Gegner einfrieren</b><small>Die Gegner auf dem Platz bleiben stehen und tackeln nicht mehr.</small></span>
+      <span class="apSw"></span>
+    </button>
+    <div class="apSec">Aktionen</div>
+    <div class="row">
+      <button class="btn alt" id="apStars">⭐ 3 Sterne überall</button>
+      <button class="btn alt" id="apGoal">⚽ +1 Tor für mich</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin-Code-Eingabe -->
+<div id="codeDlg" class="hidden">
+  <div class="apCard">
+    <h2 style="font-size:22px">🔧 Admin-Code</h2>
+    <input id="codeInp" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code">
+    <div id="codeErr" class="hidden">Falscher Code!</div>
+    <div class="row">
+      <button class="btn alt" id="codeCancel">Abbrechen</button>
+      <button class="btn" id="codeOk">OK</button>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
 /* ================= Grund-Setup ================= */
@@ -276,7 +361,7 @@ function saveProfiles() {
     if (activeId) localStorage.setItem('lk2_active', activeId);
   } catch (e) {}
 }
-const unlocked = i => { const p = P(); return i === 0 || (p && p.stars[i - 1] > 0); };
+const unlocked = i => { const p = P(); return i === 0 || admin.allLevels || (p && p.stars[i - 1] > 0); };
 const myClub = () => clubById(P() ? P().club : 'gruen');
 const myControl = () => (P() && P().control) || 'draw';
 
@@ -574,7 +659,7 @@ function updateHUD() {
   if (G.mode === 'level') {
     $('lvlName').textContent = 'Level ' + (G.idx + 1) + ' — ' + G.lv.name;
     $('lvlHint').textContent = G.lv.hint + (myControl() === 'tap' ? ' (Tippen: Ziel antippen)' : '');
-    $('tries').textContent = '⚽'.repeat(G.attemptsLeft) + '·'.repeat(Math.max(0, G.lv.tries - G.attemptsLeft));
+    $('tries').textContent = admin.infTries ? '⚽ ∞' : '⚽'.repeat(G.attemptsLeft) + '·'.repeat(Math.max(0, G.lv.tries - G.attemptsLeft));
     if (G.lv.requirePass) { chip.classList.remove('hidden'); chip.textContent = 'Pässe: ' + G.passes + '/' + G.lv.requirePass; }
   } else {
     const c = myClub();
@@ -765,6 +850,21 @@ function keeperPlan(zone, skill) {
 function defRadius(L, d) { return L.S * 0.075 * perspScale(L, d.y * H); }
 function mateRadius(L, m) { return L.S * 0.09 * perspScale(L, m.y * H); }
 
+/* Admin „Immer treffen“: gerade Ersatz-Flugbahn vom Ball direkt ins Tor */
+function adminGoalPath(L) {
+  const lv = G.lv;
+  const z = lv.target ? { ...lv.target } : { zx: (Math.random() * 3) | 0, zy: Math.random() < 0.5 ? 1 : 0 };
+  const bp = px(L, G.ball);
+  const tp = {
+    x: L.gx0 + (z.zx + 0.3 + Math.random() * 0.4) * L.gw / 3,
+    y: z.zy ? L.gyTop + L.gh * 0.25 : L.gyTop + L.gh * 0.72,
+  };
+  const n = Math.max(6, Math.floor(dist(bp, tp) / 6));
+  const path = [];
+  for (let i = 0; i <= n; i++) path.push({ x: bp.x + (tp.x - bp.x) * i / n, y: bp.y + (tp.y - bp.y) * i / n });
+  return { path, zone: z };
+}
+
 function shoot(base) {
   const L = layout(), lv = G.lv;
   const { path, rollStart } = extendRollout(steerPath(base));
@@ -805,6 +905,25 @@ function shoot(base) {
       over: end.x > L.gx0 && end.x < L.gx1 && end.y <= L.gyTop,
       short: end.y > L.gy + (H - L.gy) * 0.3,
     };
+  }
+
+  // Admin „Immer treffen“: jeder Abschluss wird zum Tor (Pässe bleiben Pässe)
+  if (admin.alwaysGoal && outcome.type !== 'pass' && outcome.type !== 'goal') {
+    if (outcome.type === 'save' || outcome.type === 'wrongzone' || outcome.type === 'nopass') {
+      // Ball war schon im Tor: Torwart hechtet in die falsche Ecke
+      const z = outcome.zone;
+      outcome = { type: 'goal', at: outcome.at, zone: z, dive: lv.keeper ? { zx: z.zx === 0 ? 2 : 0, zy: z.zy } : null };
+    } else {
+      // Vorbei oder abgefangen: der Schuss wird direkt ins Tor umgelenkt
+      const gp = adminGoalPath(L);
+      G.phase = 'flight';
+      G.flight = { path: gp.path, rollStart: gp.path.length - 1, s: 0, spacing: 6,
+        outcome: { type: 'goal', at: gp.path.length - 1, zone: gp.zone }, done: false, bounce: null, rot: 0 };
+      G.keeper.t = 0;
+      G.keeper.dive = null;
+      sndKick(1);
+      return;
+    }
   }
 
   G.phase = 'flight';
@@ -854,6 +973,8 @@ function botShoot() {
     else if (!dv && zone.zx === 1 && zone.zy === 0) save = Math.random() < 0.6;   // stehen geblieben, Ball in die Mitte
     type = save ? 'botsave' : 'botgoal';
   }
+  // Admin Super-Torwart: du hältst automatisch jeden Schuss aufs Tor
+  if (admin.superKeeper && type === 'botgoal') { type = 'botsave'; G.myDive = { ...zone }; }
   G.phase = 'flight';
   G.flight = { path, rollStart: path.length - 1, s: 0, spacing: 6, outcome: { type, at: path.length - 1, zone }, done: false, bounce: null, rot: 0 };
   G.keeper.dive = G.myDive;   // du bist der Torwart
@@ -867,7 +988,8 @@ function setMsg(text, color, dur) { if (G) G.msg = { text, color, t0: time, dur:
 function finishAttempt(text, color) {
   setMsg(text, color || '#f87171');
   if (G.mode === 'level') {
-    G.failed++; G.attemptsLeft--;
+    G.failed++;
+    if (!admin.infTries) G.attemptsLeft--;
     updateHUD();
     G.resultAt = time + 1.15;
   } else {
@@ -1577,7 +1699,7 @@ function stepPlayers(Lf, dt) {
   const opOwn = ownerP && ownerP.team === 'op';
   const bw = ballWpx(Lf);
   const oppSp = H * (0.21 + 0.12 * F.opp.str);
-  const meSp = H * 0.24, ctrlSp = H * 0.30;
+  const meSp = H * 0.24, ctrlSp = H * 0.30 * (admin.turbo ? 1.8 : 1);
 
   if (myOwn && !ownerP.keeper) F.ctrl = owner;
   else { F.swT -= dt; if (F.swT <= 0) { const n = nearestFielder(Lf, 'me', bw); if (n >= 0) F.ctrl = n; F.swT = 0.35; } }
@@ -1586,6 +1708,7 @@ function stepPlayers(Lf, dt) {
   const chaserMe = opOwn ? nearestFielder(Lf, 'me', wpx(Lf, ownerP)) : -1;
 
   F.ps.forEach((p, i) => {
+    if (admin.freeze && p.team === 'op') return;   // Admin: Gegner eingefroren
     if (p.keeper) {
       const txn = clampN(b.owner >= 0 ? F.ps[b.owner].x : b.x, 0.34, 0.66);
       stepTo(Lf, p, txn, p.hy, H * 0.18, dt);
@@ -1670,6 +1793,7 @@ function possession(Lf, dt) {
     for (let i = 0; i < F.ps.length; i++) {
       const p = F.ps[i];
       if (p.keeper || p.team === o.team) continue;
+      if (admin.freeze && p.team === 'op') continue;   // eingefrorene Gegner tackeln nicht
       const s = wpx(Lf, p);
       if (Math.hypot(s.x - os.x, s.y - os.y) < Lf.pr * 2.1) {
         const rate = p.team === 'me' ? (i === F.ctrl ? 0.7 : 0.4) : (0.5 + 0.5 * F.opp.str);
@@ -1705,6 +1829,7 @@ function botBrain(Lf, dt) {
   if (b.owner < 0) return;
   const o = F.ps[b.owner];
   if (o.team !== 'op') return;
+  if (admin.freeze) return;   // eingefrorene Gegner passen und schießen nicht
   const os = wpx(Lf, o);
   const nm = nearestFielder(Lf, 'me', os);
   const pressed = nm >= 0 && (() => { const s = wpx(Lf, F.ps[nm]); return Math.hypot(s.x - os.x, s.y - os.y) < Lf.pr * 3.5; })();
@@ -1766,7 +1891,9 @@ function resolveGoalTry(Lf, side) {
   const distF = b.shotFrom != null
     ? clampN(1 + ((side === 'top' ? b.shotFrom : 1 - b.shotFrom) - 0.2) * 0.9, 1, 1.5)
     : 1;
-  const save = Math.random() < Math.min(0.93, (0.85 - 0.5 * corner) * kSkill * distF);
+  let save = Math.random() < Math.min(0.93, (0.85 - 0.5 * corner) * kSkill * distF);
+  if (side === 'top' && admin.alwaysGoal) save = false;      // Admin: deine Schüsse gehen immer rein
+  if (side === 'bottom' && admin.superKeeper) save = true;   // Admin: dein Torwart hält alles
   b.shooting = false; b.vx = b.vy = 0;
   if (save) {
     b.owner = keeperIdx; F.holdT = 0; F.tkCd = 1.5;
@@ -1901,6 +2028,78 @@ function drawMsgF() {
   ctx.fillText(m.text, 0, 0);
   ctx.restore();
 }
+
+/* ================= Admin-Panel (Code: 123a) ================= */
+const ADMIN_CODE = '123a';
+const admin = { unlocked: false, alwaysGoal: false, superKeeper: false, infTries: false, allLevels: false, turbo: false, freeze: false };
+const CHEAT_KEYS = ['alwaysGoal', 'superKeeper', 'infTries', 'allLevels', 'turbo', 'freeze'];
+
+function refreshAdminUI() {
+  $('adminBtn').classList.toggle('on', CHEAT_KEYS.some(k => admin[k]));
+  document.querySelectorAll('#adminPanel .apRow').forEach(r => r.classList.toggle('on', !!admin[r.dataset.cheat]));
+}
+function openAdmin() {
+  admin.unlocked = true;
+  refreshAdminUI();
+  show('adminPanel');
+}
+$('adminBtn').onclick = () => {
+  if (admin.unlocked) return openAdmin();
+  $('codeInp').value = '';
+  $('codeErr').classList.add('hidden');
+  show('codeDlg');
+  setTimeout(() => $('codeInp').focus(), 60);
+};
+function tryCode() {
+  if ($('codeInp').value.trim().toLowerCase() === ADMIN_CODE) { hide('codeDlg'); openAdmin(); }
+  else {
+    $('codeErr').classList.remove('hidden');
+    $('codeInp').value = '';
+    $('codeInp').focus();
+  }
+}
+$('codeOk').onclick = tryCode;
+$('codeCancel').onclick = () => hide('codeDlg');
+$('codeInp').addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(); });
+$('codeInp').addEventListener('input', () => {   // richtiger Code → öffnet sofort, ohne OK
+  if ($('codeInp').value.trim().toLowerCase() === ADMIN_CODE) { hide('codeDlg'); openAdmin(); }
+});
+$('codeDlg').addEventListener('click', e => { if (e.target === $('codeDlg')) hide('codeDlg'); });
+$('adminClose').onclick = () => hide('adminPanel');
+$('adminPanel').addEventListener('click', e => { if (e.target === $('adminPanel')) hide('adminPanel'); });
+
+document.querySelectorAll('#adminPanel .apRow').forEach(r => {
+  r.onclick = () => {
+    admin[r.dataset.cheat] = !admin[r.dataset.cheat];
+    refreshAdminUI();
+    if (screen === 'levels') openLevels();   // „Alle Level offen“ sofort sichtbar
+    if (screen === 'game') updateHUD();      // z. B. ∞-Versuche im HUD
+  };
+});
+
+function flashBtn(b, txt) { const o = b.textContent; b.textContent = txt; setTimeout(() => { b.textContent = o; }, 900); }
+$('apStars').onclick = () => {
+  const p = P();
+  if (!p) return flashBtn($('apStars'), 'Kein Profil!');
+  p.stars = LEVELS.map(() => 3);
+  saveProfiles();
+  if (screen === 'levels') openLevels();
+  flashBtn($('apStars'), '✓ Erledigt!');
+};
+$('apGoal').onclick = () => {
+  if (F) { F.my++; updateHUD(); msgF('+1 Tor 🔧', '#fde047', 1); flashBtn($('apGoal'), '✓ Tor!'); }
+  else if (M) { M.my++; updateHUD(); flashBtn($('apGoal'), '✓ Tor!'); }
+  else flashBtn($('apGoal'), 'Nur im Match!');
+};
+
+// Tastatur: „123a“ tippen öffnet das Panel direkt
+let adminTyped = '';
+window.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (!e.key || e.key.length !== 1) return;
+  adminTyped = (adminTyped + e.key.toLowerCase()).slice(-ADMIN_CODE.length);
+  if (adminTyped === ADMIN_CODE) { adminTyped = ''; openAdmin(); }
+});
 
 /* ================= Sounds ================= */
 let AC = null;
